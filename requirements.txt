@@ -20,3 +20,4 @@ numpy==2.4.6
 pillow==13.0.0
 PyYAML==6.0.4
 tqdm==4.70.1
+pycocotools==2.0.11       # scripts/evaluate.py 计算 APs/APm/APl
