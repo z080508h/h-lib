@@ -8,14 +8,15 @@
     python scripts/predict.py --weights runs/train/e0_seed0/weights/best.pt ^
         --source E:/seadrone-data/SeaDronesSee/images/val --imgsz 640 --project runs/predict --name e0
 
-产出：runs/predict/<name>/ 下带框图；终端打印张数、平均耗时、结果目录。
-耗时口径与规划书一致：单图时延为 ms/张，正式报告取「预热 10 张后 30 张的中位数」，
-本脚本给出的是平均值，只用于快速判断管线是否正常。
+产出：runs/predict/<name>/ 下带框图；终端打印张数、每图耗时（均值/中位数）、结果目录。
+耗时口径与规划书一致：用 ultralytics 自报的 preprocess+inference+postprocess 单图耗时，
+不含模型加载与首次预热；正式报告的「单图时延」取预热后 30 张的中位数，本脚本给的中位数可直接用。
 """
 
 from __future__ import annotations
 
 import argparse
+import statistics
 import sys
 import time
 from pathlib import Path
@@ -45,6 +46,9 @@ def main(argv=None) -> int:
 
     model = YOLO(args.weights)
 
+    # ultralytics 会把**相对** project 再嵌一层 runs/detect/，转成绝对路径避免 runs/detect/runs/predict 这种怪路径
+    project = str(Path(args.project).expanduser().resolve())
+
     t0 = time.perf_counter()
     results = model.predict(
         source=args.source,
@@ -53,7 +57,7 @@ def main(argv=None) -> int:
         iou=args.iou,
         device=args.device,
         save=True,
-        project=args.project,
+        project=project,
         name=args.name,
         exist_ok=True,
         verbose=False,
@@ -62,15 +66,24 @@ def main(argv=None) -> int:
 
     n = len(results)
     boxes = sum(len(r.boxes) for r in results)
-    avg_ms = elapsed / n * 1000 if n else 0.0
+
+    # 每图耗时：preprocess + inference + postprocess（不含模型加载）
+    per_image_ms = []
+    for r in results:
+        speed = getattr(r, "speed", None) or {}
+        total = speed.get("preprocess", 0.0) + speed.get("inference", 0.0) + speed.get("postprocess", 0.0)
+        if total > 0:
+            per_image_ms.append(total)
 
     print()
     print(f"权重      {args.weights}")
     print(f"张数      {n}")
     print(f"检出框    {boxes}")
-    print(f"总耗时    {elapsed:.1f} s")
-    print(f"平均      {avg_ms:.1f} ms/张")
-    print(f"结果目录  {(Path(args.project) / args.name).resolve()}")
+    print(f"总耗时    {elapsed:.1f} s（含模型加载，不等于时延）")
+    if per_image_ms:
+        print(f"单图时延  中位数 {statistics.median(per_image_ms):.1f} ms    "
+              f"均值 {statistics.fmean(per_image_ms):.1f} ms（不含加载）")
+    print(f"结果目录  {Path(project) / args.name}")
     return 0
 
 
