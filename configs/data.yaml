@@ -1,16 +1,37 @@
-# SeaDronesSee v2 · YOLO 格式 · 数据集配置
+# SeaDronesSee v2 · YOLO 格式 · 数据集配置（已冻结）
 #
-# 冻结规则：本文件提交后，只允许改 path；names 一旦确定就不得再改。
-#           改 names = 换数据集 = 必须全量重跑所有实验。
-# 当前状态：未冻结 —— 把官方 data.yaml 的 names 原样粘贴到下方面 names 块，提交一次即视为冻结。
+# 冻结时间：2026-11-21
+# 数据来源：HuggingFace 镜像 dronefreak/SeaDronesSee
+# 冻结规则：names 与 split 列表不得再改；只有 path 允许按机器调整。
+#           改 names = 换数据集 = 全部实验重跑。
 #
-# 核验依据（交接包 P2 的 8 项）：类别清单、图像/标注总量、空标注比例、训练/验证/测试划分、
-# 类别实例分布、目标尺度分布、图像分辨率分布、重复/近重复帧。
+# ── 核验结果（交接包 P2，2026-11-21 实测）────────────────────────
+#   图像 10,477（train 8,930 / val 1,547）；标注 10,477
+#   配对 1:1 —— 标注缺失 0，空标注文件 0
+#   实例 67,390；COCO small（面积 <32²）24,759（36.7%）
+#   短边分桶：b_lt16 9.5% / b_16_32 37.7% / b_32_64 32.1% / b_ge64 20.7%
+#   分辨率 24 种；唯一分辨率 3840x2160 占 65.2% → H3「有条件做」
+#   类别实例：0 swimmer 43,302 / 1 boat 15,236 / 2 jetski 2,650
+#             / 3 life_saving_appliances 1,253 / 4 buoy 4,949（长尾）
+#
+# ── 说明 ────────────────────────────────────────────────────────
+#   无 test split：images/test 是竞赛隐藏集、无公开标注，镜像只提供 train/val。
+#   划分沿用官方划分，不自行重划（规划书 6.5 评测协议）。
 
-path: E:/seadrone-data/SeaDronesSee    # 本地数据根目录：只写路径，数据本体不进仓库
-train: images/train
-val: images/val
-test: images/test
+path: E:/seadrone-data/SeaDronesSee/data
 
+train:
+  - images/train/shard_000
+  - images/train/shard_001
+  - images/train/shard_002
+
+val:
+  - images/val/shard_000
+
+nc: 5
 names:
-  0: TODO_replace_with_official_names   # ← 用官方 names 覆盖；数量与名称必须与 label 里的 class id 对应
+  0: swimmer
+  1: boat
+  2: jetski
+  3: life_saving_appliances
+  4: buoy
