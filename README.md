@@ -11,6 +11,33 @@
 
 ---
 
+## 快速开始（已经装好 Miniconda 的人，7 条命令）
+
+> 终端用开始菜单里的 **Anaconda Prompt (miniconda3)**；用普通 cmd 的话先看下面「第 0 步」的激活命令。
+
+```bat
+git clone https://github.com/z080508h/h-lib.git
+cd h-lib
+conda create -n seadrone python=3.11 -y
+conda activate seadrone
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+python scripts/download_data.py
+```
+
+跑完自检两条：
+
+```bat
+python scripts/download_data.py --verify-only
+python scripts/predict.py --weights yolov8n.pt --source <任意一张图>
+```
+
+期望：`图片 10477 / txt 标签 10477`，以及 `runs/predict/exp/` 下生成带框图。
+
+**没装 Miniconda 的，先做「第 0 步」**——否则 `conda`、`pip`、`python` 全是「不是内部或外部命令」。
+
+---
+
 ## 目录结构
 
 ```
@@ -65,6 +92,26 @@ seadrone/
 | ultralytics | 8.4.216 | `yolo version` |
 | SAHI | 0.14.0 | `python -c "import sahi;print(sahi.__version__)"` |
 | OpenCV | 5.1.0.95 | `python -c "import cv2;print(cv2.__version__)"` |
+
+### 第 0 步：先装 Miniconda（**这一步没做，后面全都会报「不是内部或外部命令」**）
+
+从 <https://docs.conda.io/en/latest/miniconda.html> 下载 **Miniconda3 Windows 64-bit**，一路默认安装。
+装完**关掉所有 cmd 窗口，重新开一个**（PATH 只在新建窗口生效）。
+
+Miniconda 默认**不会**把 `conda` 加进 PATH，所以有两种用法，任选其一：
+
+**方式 A（推荐）**：开始菜单搜 `Anaconda Prompt (miniconda3)`，用它当终端。
+
+**方式 B**：普通 cmd 里先激活（路径按你的实际安装位置改）：
+
+```bat
+call "%USERPROFILE%\miniconda3\Scripts\activate.bat" "%USERPROFILE%\miniconda3"
+conda --version
+```
+
+装成全用户（Admin）的话，路径通常是 `C:\ProgramData\miniconda3`。
+
+> 自检：`conda --version` 能打印版本号，才说明第 0 步过了。
 
 ### 安装（顺序不能反）
 
