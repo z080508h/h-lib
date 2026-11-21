@@ -1,0 +1,16 @@
+# SeaDronesSee v2 · YOLO 格式 · 数据集配置
+#
+# 冻结规则：本文件提交后，只允许改 path；names 一旦确定就不得再改。
+#           改 names = 换数据集 = 必须全量重跑所有实验。
+# 当前状态：未冻结 —— 把官方 data.yaml 的 names 原样粘贴到下方面 names 块，提交一次即视为冻结。
+#
+# 核验依据（交接包 P2 的 8 项）：类别清单、图像/标注总量、空标注比例、训练/验证/测试划分、
+# 类别实例分布、目标尺度分布、图像分辨率分布、重复/近重复帧。
+
+path: E:/seadrone-data/SeaDronesSee    # 本地数据根目录：只写路径，数据本体不进仓库
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: TODO_replace_with_official_names   # ← 用官方 names 覆盖；数量与名称必须与 label 里的 class id 对应

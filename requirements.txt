@@ -1,0 +1,18 @@
+# 可安装依赖（Python 3.11 / Windows）
+#
+# ⚠️ torch / torchvision / torchaudio 不在这里 —— 必须先单独装 CUDA 版：
+#     pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
+# 因为 requirements 里写 torch 会被 pip 从 PyPI 解析成 CPU 版，覆盖掉 CUDA 版。
+#
+# 安装：pip install -r requirements.txt
+# 完整快照（含传递依赖与 +cu128 本地版本号）见 requirements-lock.txt
+
+ultralytics==8.4.216
+sahi==0.14.0
+
+# 脚本直接依赖
+opencv-python==5.1.0.95
+numpy==2.4.6
+pillow==13.0.0
+PyYAML==6.0.4
+tqdm==4.70.1
