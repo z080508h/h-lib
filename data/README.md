@@ -31,7 +31,18 @@ SeaDronesSee v2 的公开镜像（含 `data/` 目录）：
 - HuggingFace 数据集：`dronefreak/SeaDronesSee`
 - 数据集页：<https://huggingface.co/datasets/dronefreak/SeaDronesSee>
 
-下载（推荐 huggingface_hub，自带断点续传与重试）：
+**最省事的方式**：仓库里的 `scripts/download_data.py` 已经把镜像、续传、核验包好了。
+
+```bat
+pip install -U huggingface_hub
+python scripts/download_data.py --dest E:\seadrone-data\SeaDronesSee
+```
+
+- 默认走 `hf-mirror.com`（国内可直连），换官方源加 `--mirror official`
+- 中断后**重跑同一条命令**即可续传，已下载文件不会重下
+- 下完自动打印目录结构、图片数与标签数；也可单独核验：`--verify-only`
+
+下面的原始命令是等价写法，供对照：
 
 ```bat
 pip install -U huggingface_hub

@@ -2,6 +2,7 @@
 
 | 脚本 | 对应任务 | 用途 | 状态 |
 |---|---|---|---|
+| `download_data.py` | W1 / 第 9 步 | 数据集下载（断点续传 + hf-mirror 镜像）+ 目录核验 | 可用 |
 | `factors.py` | W2-2 / W2-3 | 目标短边分桶 + 图像分辨率分布（H3 裁决依据） | 可用 |
 | `predict.py` | 开箱清单 #10 / E0 | 整图推理，生成带框图 | 可用 |
 | `sahi_infer.py` | 卡 6 / E1–E4 | SAHI 切片推理，导出 COCO 预测与四联图素材 | 可用 |
@@ -12,6 +13,13 @@
 ## 常用命令
 
 ```bat
+:: 数据集下载（中断就重跑同一条，自动续传）
+pip install -U huggingface_hub
+python scripts/download_data.py --dest E:\seadrone-data\SeaDronesSee
+
+:: 只核验目录与文件数
+python scripts/download_data.py --verify-only --dest E:\seadrone-data\SeaDronesSee
+
 :: 数据集因子统计
 python scripts/factors.py --images E:/seadrone-data/SeaDronesSee/images ^
     --labels E:/seadrone-data/SeaDronesSee/labels --out results/w2_factors.csv
