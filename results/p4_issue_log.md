@@ -19,6 +19,10 @@
 | 11 | 队友尚未拿到环境（无 Miniconda、无数据） | 计划拷 U 盘 | 走 `HANDOFF.md` 的三目录拷贝方案 | 成员 A/B | 待验证 |
 | 12 | 仓库仍为私有，不符合 8.4「公开仓」 | — | Settings → Danger Zone → Change visibility → Public | 技术负责人 | 待办 |
 | 13 | 重复帧比例偏高（val 41.8%），可能虚高指标 | dHash 抽样 | 已量化并写入 P2 / 报告；不删数据，报告里说明局限 | 无 | 已解决（记录局限） |
+| 14 | Windows 批处理 `.cmd` 乱码：`'ect' 不是内部或外部命令` | 逐行排查 | 两个原因叠加：UTF-8 中文（cmd 按 GBK 读）+ LF 换行（必须 CRLF）。全部改为纯 ASCII + CRLF | 无 | 已解决 |
+| 15 | 仓库根目录 `yolo.cmd` 静默劫持 `yolo` 命令 | 对比 PATH 解析顺序 | cmd 优先执行当前目录同名脚本，且该文件自身编码也是坏的。已删除，改用 `scripts\yolo_cli.py` | 无 | 已解决 |
+| 16 | 切片评测指标异常（APs 0.167，比整图还低） | 可视化 + 四组配置 A/B | ① 关掉 `perform_standard_pred` 导致大目标全丢；② conf=0.001 下切片产生 100+ 框/图，`maxDets=100` 被低分框挤占。改为 conf=0.25 + 保留整图那一路 + NMS/IoU0.5 | 无 | 已解决 |
+| 17 | `sahi_infer.py` 写 JSON 崩 `float32 is not JSON serializable` | 复现 | numpy 类型未转 Python float，已加 `float()` 兜底 | 无 | 已解决 |
 
 ---
 
