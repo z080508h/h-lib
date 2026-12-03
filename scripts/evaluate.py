@@ -79,7 +79,8 @@ def run_ultralytics(weights: str, files: list[Path], imgsz: int, conf: float, io
 
 
 def run_sahi(weights: str, files: list[Path], imgsz: int, conf: float, slice_size: int,
-             overlap: float, device):
+             overlap: float, device, postprocess: str = "NMS", match_metric: str = "IOU",
+             match_threshold: float = 0.5, standard_pred: bool = True):
     from PIL import Image
     from sahi import AutoDetectionModel
     from sahi.predict import get_sliced_prediction
@@ -102,10 +103,10 @@ def run_sahi(weights: str, files: list[Path], imgsz: int, conf: float, slice_siz
             slice_width=slice_size,
             overlap_height_ratio=overlap,
             overlap_width_ratio=overlap,
-            perform_standard_pred=False,
-            postprocess_type="GREEDYNMM",
-            postprocess_match_metric="IOS",
-            postprocess_match_threshold=0.5,
+            perform_standard_pred=standard_pred,
+            postprocess_type=postprocess,
+            postprocess_match_metric=match_metric,
+            postprocess_match_threshold=match_threshold,
             verbose=0,
         )
         for ann in result.to_coco_annotations():
@@ -180,6 +181,12 @@ def main(argv=None) -> int:
     ap.add_argument("--iou", type=float, default=0.5, help="NMS IoU")
     ap.add_argument("--slice", dest="slice_size", type=int, default=0, help=">0 走 SAHI 切片")
     ap.add_argument("--overlap", type=float, default=0.2)
+    ap.add_argument("--postprocess", default="NMS", choices=["NMS", "GREEDYNMM", "NMM"],
+                    help="切片结果合并方式，默认 NMS（SAHI 推荐；GREEDYNMM+IOS 会产生碎片框）")
+    ap.add_argument("--match-metric", dest="match_metric", default="IOU", choices=["IOU", "IOS"])
+    ap.add_argument("--match-threshold", dest="match_threshold", type=float, default=0.5)
+    ap.add_argument("--no-standard-pred", dest="standard_pred", action="store_false",
+                    help="关掉 SAHI 的整图那一路，只保留切片（默认开启，与 SAHI 官方一致）")
     ap.add_argument("--device", default=None)
     ap.add_argument("--out", required=True, help="输出目录，如 results/E0")
     ap.add_argument("--limit", type=int, default=0, help="只评前 N 张（调试用）")
@@ -213,7 +220,9 @@ def main(argv=None) -> int:
     # ---------- 2) 推理 ----------
     if args.slice_size > 0:
         print(f"[..] SAHI 切片推理 slice={args.slice_size} overlap={args.overlap}")
-        dets = run_sahi(args.weights, files, args.imgsz, args.conf, args.slice_size, args.overlap, args.device)
+        dets = run_sahi(args.weights, files, args.imgsz, args.conf, args.slice_size, args.overlap,
+                        args.device, args.postprocess, args.match_metric, args.match_threshold,
+                        args.standard_pred)
     else:
         print(f"[..] 整图推理 imgsz={args.imgsz}")
         dets = run_ultralytics(args.weights, files, args.imgsz, args.conf, args.iou, args.device)
@@ -290,3 +299,4 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

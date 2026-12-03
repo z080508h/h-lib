@@ -135,8 +135,8 @@ def main(argv=None) -> int:
                     "image_id": idx,
                     "category_id": ann.get("category_id", -1),
                     "category_name": ann.get("category_name", ""),
-                    "bbox": ann["bbox"],          # [x, y, w, h]，原图坐标
-                    "score": ann.get("score", 0.0),
+                    "bbox": [float(v) for v in ann["bbox"]],   # [x, y, w, h]，原图坐标（转 float，numpy 类型不能直接 JSON）
+                    "score": float(ann.get("score", 0.0)),
                     "area": ann["bbox"][2] * ann["bbox"][3],
                 }
             )
