@@ -1,17 +1,17 @@
 @echo off
-rem E0 evaluation launcher - ASCII only + CRLF on purpose.
+rem E0 evaluation launcher - ASCII only + CRLF.
+rem Calls the env python directly; no conda activation or "yolo" needed.
 setlocal
 
 if "%CONDA_ROOT%"=="" set "CONDA_ROOT=E:\threesave\miniconda"
+set "PY=%CONDA_ROOT%\envs\seadrone\python.exe"
 
-if not exist "%CONDA_ROOT%\Scripts\activate.bat" (
-    echo [ERROR] not found: %CONDA_ROOT%\Scripts\activate.bat
+if not exist "%PY%" (
+    echo [ERROR] python.exe not found: %PY%
     pause
     exit /b 1
 )
 
-call "%CONDA_ROOT%\Scripts\activate.bat" "%CONDA_ROOT%"
-call conda activate seadrone
 cd /d "%~dp0"
 
 if not exist "runs\train\e0_seed0\weights\best.pt" (
@@ -28,7 +28,7 @@ echo  about 1-2 minutes. output: results\E0
 echo ============================================================
 echo.
 
-python scripts\evaluate.py --weights runs\train\e0_seed0\weights\best.pt --out results\E0 --imgsz 640
+"%PY%" "%~dp0scripts\evaluate.py" --weights runs\train\e0_seed0\weights\best.pt --out results\E0 --imgsz 640
 
 echo.
 echo ============================================================

@@ -1,4 +1,4 @@
-# 交接说明 · 把整套环境原样搬给队友
+﻿# 交接说明 · 把整套环境原样搬给队友
 
 适用场景：队友**什么都没装**（没 Miniconda、没 PyTorch、没数据），
 只想要一个能直接跑的环境。做法不是让他照着 README 装，而是**把已经跑通的目录整块拷过去**。
@@ -13,7 +13,7 @@
 | `E:\seadrone-data\SeaDronesSee` | 6.92 GB | `E:\seadrone-data\SeaDronesSee` |
 | `E:\seadrone` | 20 MB | `E:\seadrone` |
 
-> 再算上 `start_env.cmd` / `yolo.cmd` 这些仓库内文件，一个 ≥16 GB 的 U 盘刚好够。
+> 再算上 `start_env.cmd` 等仓库内文件，一个 ≥16 GB 的 U 盘刚好够。
 
 **为什么建议路径一致**：
 - `configs/data.yaml` 里写的是绝对路径 `E:/seadrone-data/SeaDronesSee/data`
@@ -66,9 +66,9 @@ python scripts\download_data.py --verify-only
 再跑一张图验证推理链：
 
 ```bat
-yolo predict model=yolov8n.pt source=<任意图片>
+python scripts\yolo_cli.py predict model=yolov8n.pt source=<任意图片>
 ```
-（`yolo` 由仓库根目录的 `yolo.cmd` 提供；权重首次运行会自动下载 6 MB）
+（用 `scripts\yolo_cli.py` 代替 `yolo`，它与官方命令完全等价；权重首次运行会自动下载 6 MB）
 
 ---
 
@@ -79,8 +79,8 @@ yolo predict model=yolov8n.pt source=<任意图片>
 
 另外：
 
-- 仓库根目录的 `yolo.cmd` 会自动用"当前环境的 python"调用 ultralytics，
-  所以即使 `Scripts\yolo.exe` 失效，`yolo` 命令照常可用；
+- `Scripts\yolo.exe` 里写死了旧 python 路径，换路径后会失效；
+  所以统一改用 `python scripts\yolo_cli.py <参数>`（与 `yolo` 完全等价）。
 - 如果连 `python` 都不认识，说明没通过 `start_env.cmd` 启动，或者改坏了 `CONDA_ROOT`。
 
 ---
@@ -91,7 +91,7 @@ yolo predict model=yolov8n.pt source=<任意图片>
 |---|---|
 | 仅 Windows x64 | 拷贝的是 Windows 版解释器和 DLL |
 | GPU 驱动不在包里 | 对方仍需自己装 NVIDIA 驱动；没有 N 卡能跑 CPU，但训练极慢 |
-| 环境绑路径 | 所以才有 `yolo.cmd` / `start_env.cmd` 这层适配 |
+| 环境绑路径 | 所以才有 `yolo_cli.py` / `start_env.cmd` 这层适配 |
 | 别用中文或带空格的路径 | `E:\我的项目\` 这种会出各种问题 |
 | 体积大 | 13.7 GB，网盘传很慢，U 盘最实际 |
 
