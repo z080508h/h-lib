@@ -4,6 +4,8 @@
 |---|---|---|---|
 | `download_data.py` | W1 / 第 9 步 | 数据集下载（断点续传 + hf-mirror 镜像）+ 目录核验 | 可用 |
 | `factors.py` | W2-2 / W2-3 | 目标短边分桶 + 图像分辨率分布（H3 裁决依据） | 可用 |
+| `plot_w2.py` | W2-3 出图 | 由 `w2_factors.csv` 画出尺度图与分辨率图 | 可用 |
+| `dup_check.py` | W2-1 第 8 项 | dHash 量化重复/近重复帧（val 41.8%） | 可用 |
 | `yolo2coco.py` | 卡 5 | YOLO 标注 → COCO GT json（APs 评价的前提） | 可用 |
 | `evaluate.py` | **W5-3 统一评测脚本 v1** | 整图/切片 → COCO 检测 → **APs / APm / APl** + 每类 AP | 可用 |
 | `predict.py` | 开箱清单 #10 / E0 | 整图推理，生成带框图 | 可用 |
